@@ -23,6 +23,11 @@ import requests
 import streamlit as st
 import folium
 from streamlit_folium import st_folium
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+ARTIFACTS_DIR = BASE_DIR / "model_artifacts"
+
 
 # ---------------------------------------------------------------- constants
 NAIROBI_BOUNDS = {"lat_min": -1.444, "lat_max": -1.163, "lon_min": 36.650, "lon_max": 37.103}
@@ -55,17 +60,16 @@ NAIROBI_PLACES = {
 st.set_page_config(page_title="Nairobi Road Risk Checker", layout="wide")
 
 
-# ---------------------------------------------------------------- data/model loading
 @st.cache_resource
 def load_artifacts():
-    grids = np.load("model_artifacts/stage1_grids.npz")
-    cnn = np.load("model_artifacts/stage1_cnn.npz")
-    bundle = joblib.load("model_artifacts/stage2_rf.joblib")
-    with open("model_artifacts/typical_defaults.json") as f:
+    grids = np.load(ARTIFACTS_DIR / "stage1_grids.npz")
+    cnn = np.load(ARTIFACTS_DIR / "stage1_cnn.npz")
+    bundle = joblib.load(ARTIFACTS_DIR / "stage2_rf.joblib")
+    with open(ARTIFACTS_DIR / "typical_defaults.json") as f:
         typical_defaults = json.load(f)
     historical = None
     try:
-        hdf = pd.read_excel("nairobi_traffic_risk_dataset.xlsx", sheet_name="grid_cell_data")
+        hdf = pd.read_excel(BASE_DIR / "nairobi_traffic_risk_dataset.xlsx", sheet_name="grid_cell_data")
         hlat, hlon = grid_to_latlon(hdf["grid_row"].values, hdf["grid_col"].values)
         # Pre-build this as one GeoJSON FeatureCollection (not thousands of separate
         # Python marker objects) so re-rendering the map on every click/rerun is cheap --
